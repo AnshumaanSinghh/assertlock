@@ -1,6 +1,6 @@
 'use strict';
 
-const DOCS = 'https://github.com/anshumaansinghh/assertlock#what-it-catches';
+const DOCS = 'https://github.com/AnshumaanSinghh/assertlock#what-it-catches';
 
 function palette(enabled) {
   const wrap = (code) => (s) => (enabled ? `\x1b[${code}m${s}\x1b[0m` : String(s));

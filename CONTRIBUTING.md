@@ -11,7 +11,7 @@ Thanks for helping. The most useful contributions, in order:
 There is nothing to install: no dependencies, no build step.
 
 ```sh
-git clone https://github.com/anshumaansinghh/assertlock
+git clone https://github.com/AnshumaanSinghh/assertlock
 cd assertlock
 node --test                 # run the tests
 node bin/assertlock.js demo # see it work

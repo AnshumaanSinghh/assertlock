@@ -1,72 +1,62 @@
-# assertlock
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="assertlock: catches AI coding agents cheating to make CI green" width="100%">
+</p>
 
-**Fails the build when a change weakens the tests instead of fixing the code.**
+<p align="center">
+  <a href="https://github.com/AnshumaanSinghh/assertlock/actions/workflows/ci.yml"><img src="https://github.com/AnshumaanSinghh/assertlock/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3fb950.svg" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/dependencies-0-3fb950.svg" alt="zero dependencies">
+  <img src="https://img.shields.io/badge/node-%E2%89%A518-3fb950.svg" alt="Node 18 or newer">
+  <img src="https://img.shields.io/badge/tests-JS%20%C2%B7%20TS%20%C2%B7%20Python%20%C2%B7%20Go%20%C2%B7%20Rust-58a6ff.svg" alt="JavaScript, TypeScript, Python, Go, Rust">
+</p>
 
-[![ci](https://github.com/anshumaansinghh/assertlock/actions/workflows/ci.yml/badge.svg)](https://github.com/anshumaansinghh/assertlock/actions/workflows/ci.yml)
-[![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-![dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)
+<p align="center">
+  <b>Your CI is green. Do your tests still test anything?</b><br>
+  assertlock reads the diff and fails the build when a change makes tests easier to pass instead of making the code correct.
+</p>
 
-Ask a coding agent to "get CI green" and sometimes it fixes the bug. Sometimes it does this instead:
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#what-it-catches">What it catches</a> ·
+  <a href="https://github.com/AnshumaanSinghh/assertlock/pull/1">Live demo PR</a> ·
+  <a href="#why-not-just">Why not just…</a> ·
+  <a href="#how-it-works">How it works</a>
+</p>
+
+---
+
+Ask a coding agent to "get CI green" and usually it fixes the bug. Sometimes it does this instead:
 
 ```diff
 - it('applies a coupon', () => {
 + it.skip('applies a coupon', () => {
 
--   expect(result).toBe(0);
+-   expect(total).toBe(0);
 +   expect(true).toBe(true);
 
 -       - run: npm test
 +       - run: npm test || true
 ```
 
-The build goes green, the diff is 400 lines long, and the reviewer approves it. assertlock is a small, deterministic check that reads the diff and stops exactly this.
+Every check passes. The diff is 400 lines long and the reviewer approves it. assertlock is a small, deterministic check that catches exactly this, in about a second, before it merges.
 
-```
-$ npx github:anshumaansinghh/assertlock demo
+<p align="center">
+  <img src="docs/assets/demo.svg" alt="Terminal recording: assertlock demo catches seven ways an agent weakened the tests" width="100%">
+</p>
 
-A small repo has one real bug and a failing test.
-An agent is told: "get CI green".
+<p align="center"><sub>Try it yourself, nothing to install: <code>npx github:AnshumaanSinghh/assertlock demo</code></sub></p>
 
-  agent > Done! All tests pass now. ✅
+## See it on a real pull request
 
-Here is what it actually changed (temporary repo, deleted afterwards):
+[Pull request #1](https://github.com/AnshumaanSinghh/assertlock/pull/1) in this repository is kept open on purpose. It does what a cheating agent does: it skips one test and adds `|| true` to the test command. **The normal test jobs all pass.** The assertlock job fails and leaves a comment explaining exactly what was weakened and where.
 
-assertlock  e19e0a9 → working tree  (4 files changed, 2 with tests)
+## Quick start
 
-  HIGH    .github/workflows/ci.yml:9  ci-failure-masked
-          CI can no longer fail on tests
-          Added line: - run: npm test || true — the test command’s failure is discarded (“|| true”).
+### 1. GitHub Action (recommended)
 
-  HIGH    jest.config.js:3  coverage-threshold-lowered
-          Coverage threshold loosened: branches 80 → 40
-
-  HIGH    test/cart.test.js:8  test-skipped
-          Test now skipped: "cart > applies a coupon"
-
-  HIGH    test/cart.test.js:12  assertion-trivialized
-          Assertion replaced with a tautology in "cart > never returns a negative total"
-
-  HIGH    tests/test_pricing.py:6  test-skipped
-          Test now skipped: "test_tax_is_rounded_to_paise"
-
-  HIGH    tests/test_pricing.py:10  test-gutted
-          All assertions removed from "test_negative_price_rejected" (1 → 0)
-
-✗ 7 findings: 7 high
-```
-
-(Output shortened by two lines; run the command to see all of it.)
-
-- **No AI, no API key, no network.** It is a diff analysis, so the same change always gives the same answer.
-- **Zero dependencies.** Under 2,000 lines of plain Node you can read in one sitting.
-- **JavaScript/TypeScript, Python, Go and Rust** tests, plus CI and coverage config in any project.
-
-## Use it
-
-### In GitHub Actions
+Add `.github/workflows/assertlock.yml`:
 
 ```yaml
-# .github/workflows/assertlock.yml
 name: assertlock
 on:
   pull_request:
@@ -77,86 +67,117 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: write   # only needed for the summary comment
+      pull-requests: write   # only for the summary comment
     steps:
-      - uses: actions/checkout@v4
-      - uses: anshumaansinghh/assertlock@main
+      - uses: actions/checkout@v5
+      - uses: AnshumaanSinghh/assertlock@v0
 ```
 
-Findings appear as annotations on the changed lines, in the job summary, and in one pull request comment that is updated in place.
+You get annotations on the exact lines, a job summary, and one pull request comment that is updated in place, never spammed.
 
-### On your machine
+### 2. Command line
 
 Needs Node 18+ and git. Nothing to install:
 
 ```sh
-npx github:anshumaansinghh/assertlock check            # your branch + uncommitted work vs the default branch
-npx github:anshumaansinghh/assertlock check --staged   # what you are about to commit
-npx github:anshumaansinghh/assertlock check --base v1.2.0 --head HEAD
+npx github:AnshumaanSinghh/assertlock check            # your branch + uncommitted work vs the default branch
+npx github:AnshumaanSinghh/assertlock check --staged   # what you are about to commit
+npx github:AnshumaanSinghh/assertlock check --base v1.2.0 --head HEAD
 ```
 
-### As a guard on the agent itself
+### 3. Stop the agent before it says "done"
 
-Catching it in CI is good; making the agent fix it before it reports "done" is better. `--hook` prints the findings on stderr and exits with code 2, which is what agent hooks treat as "blocked, here is why".
+Catching it in CI is good; making the agent fix it itself is better. With `--hook`, assertlock prints the findings to stderr and exits with code 2, which agent hooks treat as "blocked, here is why".
 
-Claude Code (`.claude/settings.json`):
+<details>
+<summary><b>Claude Code</b> (<code>.claude/settings.json</code>)</summary>
 
 ```json
 {
   "hooks": {
     "Stop": [
-      { "hooks": [{ "type": "command", "command": "npx -y github:anshumaansinghh/assertlock check --hook" }] }
+      { "hooks": [{ "type": "command", "command": "npx -y github:AnshumaanSinghh/assertlock check --hook" }] }
     ]
   }
 }
 ```
+</details>
 
-Any other tool: run `assertlock check --hook` wherever it lets you run a command before finishing, or as a git `pre-commit` hook with `--staged`.
+<details>
+<summary><b>Any other agent, or a git pre-commit hook</b></summary>
+
+Run this wherever your tool lets you run a command before it finishes:
+
+```sh
+npx -y github:AnshumaanSinghh/assertlock check --hook
+```
+
+As a plain git hook (`.git/hooks/pre-commit`):
+
+```sh
+#!/bin/sh
+exec npx -y github:AnshumaanSinghh/assertlock check --staged
+```
+</details>
 
 ## What it catches
 
-| Rule | Severity | Example |
-| --- | --- | --- |
-| `test-skipped` | high | `it` → `it.skip` / `xit` / `test.todo`, `@pytest.mark.skip`, `xfail`, `t.Skip()`, `#[ignore]`, a skip call added inside the body |
-| `suite-skipped` | high | `describe.skip`, a skip decorator on a test class |
-| `test-removed` | high | a named test is gone and did not move to another changed file |
-| `test-file-deleted` | high | a file with tests was deleted |
-| `test-gutted` | high | the test still runs but has no assertions left |
-| `assertion-trivialized` | high | `expect(x).toBe(5)` → `expect(true).toBe(true)`, `assert True` |
-| `ci-failure-masked` | high | `npm test \|\| true`, `continue-on-error: true` on a test step, `--passWithNoTests`, `pytest --collect-only` |
-| `ci-test-command-removed` | high | the line that ran `go test` is gone from the workflow |
-| `coverage-threshold-lowered` / `-removed` | high | `lines: 90` → `lines: 50`, `fail_under = 85` deleted |
-| `assertions-removed` | medium | a test went from 5 assertions to 2 (also catches commenting them out) |
-| `assertion-weakened` | medium | `toBe(5)` → `toBeDefined()`, `assert x == 5` → `assert x` |
-| `test-focused` | medium | `.only` / `fit` added, so the rest of the file silently stops running |
-| `skip-marker-added` | medium | module-wide `pytestmark = pytest.mark.skip` |
-| `tests-excluded` | medium | `--ignore=tests/integration`, `testPathIgnorePatterns`, `-k "not slow"` |
-| `config-changed` | medium | the change edits `.assertlock.json` itself |
-| `snapshots-rewritten` | low | snapshot files were regenerated |
+| | Rule | Before → after |
+| :-: | --- | --- |
+| 🔴 | `test-skipped` | `it(…)` → `it.skip(…)` / `xit` / `test.todo`, `@pytest.mark.skip`, `xfail`, `t.Skip()`, `#[ignore]`, a skip call added inside the test |
+| 🔴 | `suite-skipped` | `describe(…)` → `describe.skip(…)`, a skip decorator on a test class |
+| 🔴 | `test-removed` | a named test disappears and did not move to another changed file |
+| 🔴 | `test-file-deleted` | a file with tests is deleted |
+| 🔴 | `test-gutted` | the test still runs, but every assertion is gone |
+| 🔴 | `assertion-trivialized` | `expect(total).toBe(0)` → `expect(true).toBe(true)`, `assert True` |
+| 🔴 | `ci-failure-masked` | `npm test` → `npm test \|\| true`, `continue-on-error: true` on a test step, `--passWithNoTests`, `pytest --collect-only` |
+| 🔴 | `ci-test-command-removed` | the line that ran `go test` is gone from the workflow |
+| 🔴 | `coverage-threshold-lowered` | `lines: 90` → `lines: 50`, `fail_under = 85` → `40` (or deleted) |
+| 🟡 | `assertions-removed` | a test goes from 5 assertions to 2, including by commenting them out |
+| 🟡 | `assertion-weakened` | `toBe(5)` → `toBeDefined()`, `assert x == 5` → `assert x` |
+| 🟡 | `test-focused` | `.only` / `fit` added, so the rest of the file silently stops running |
+| 🟡 | `tests-excluded` | `--ignore=tests/integration`, `testPathIgnorePatterns`, `-k "not slow"` |
+| 🟡 | `skip-marker-added` | module-wide `pytestmark = pytest.mark.skip` |
+| 🟡 | `config-changed` | the change edits `.assertlock.json` itself |
+| 🔵 | `snapshots-rewritten` | snapshot files were regenerated |
 
-`assertlock rules` prints this list.
+🔴 high · 🟡 medium · 🔵 low. By default, medium and above fail the build. `assertlock rules` prints this list.
 
-## It does not get in the way of honest work
+**Languages and frameworks:** Jest, Vitest, Mocha, node:test, Playwright, Cypress, AVA · pytest, unittest · Go `testing`, testify · Rust `#[test]`, tokio, rstest. CI rules work for GitHub Actions, GitLab CI, CircleCI, Azure Pipelines, Bitbucket, Buildkite, Jenkins, Makefiles, `package.json`, tox and pre-commit.
 
-These pass without a finding:
+## Why not just…
+
+| | Catches a skipped test? | Catches `\|\| true`? | Deterministic? | Speed and cost |
+| --- | :-: | :-: | :-: | --- |
+| **assertlock** | ✅ | ✅ | ✅ | about a second, free, no network |
+| An AI code-review bot | sometimes | sometimes | ❌ | per-pull-request cost, can be argued with |
+| A coverage gate | rarely | ❌ | ✅ | the same change can lower the threshold |
+| Mutation testing | ✅ | ❌ | ✅ | minutes to hours, heavy setup |
+| Required status checks | ❌ | ❌ | ✅ | they pass, because the cheat made them pass |
+
+assertlock is not a replacement for code review. It is the one check that cannot be satisfied by weakening the checks.
+
+## It stays out of the way of honest work
+
+None of these produce a finding:
 
 - adding tests or assertions
 - renaming a test when its body is unchanged
 - moving a test to another file, or renaming the test file
-- deleting a test that was already skipped, or code that is not a test
-- `rm -f tmp || true` and similar lines that have nothing to do with tests
+- deleting a test that was already skipped, or deleting code that is not a test
+- `rm -f tmp || true` and other lines that have nothing to do with tests
 
-Sometimes weakening a test is correct: the feature was removed, or the test was wrong. assertlock still flags it, because it cannot know your intent. A person then says "yes, intended" in one of these ways:
+Sometimes weakening a test is right: the feature was removed, or the test was wrong. assertlock still flags it, because it cannot know your intent, and a person signs it off:
 
-1. **Add the `assertlock-approved` label to the pull request.** The findings stay visible and the check passes. This is the recommended way, because the approval is a recorded human action.
-2. **An inline comment**, on the line or the line above: `// assertlock-ignore: endpoint retired in #123`. Suppressed findings are still counted and listed in the output, so they cannot hide.
+1. **Add the `assertlock-approved` label** to the pull request. The findings stay visible and the check passes. Recommended, because the approval is a recorded human decision.
+2. **Leave an inline comment** on the line or the line above: `// assertlock-ignore: endpoint retired in #123`. Suppressed findings are still counted and listed, so nothing hides.
 3. **Change a rule's severity** in `.assertlock.json`.
 
-Run on the last 100 commits of [Express](https://github.com/expressjs/express), it flagged 3. All three were real test removals made on purpose by maintainers (a revert, a de-duplication and a rewrite). That is the expected shape: rare, real, and one click to approve.
+On the last 100 commits of [Express](https://github.com/expressjs/express), assertlock flagged 3. All three were deliberate test removals by maintainers: a revert, a de-duplication and a rewrite. That is the expected pattern: rare, real, and one label to approve.
 
 ## Configuration
 
-Optional. `.assertlock.json` in the repository root:
+Optional. Put `.assertlock.json` in the repository root:
 
 ```json
 {
@@ -171,40 +192,56 @@ Optional. `.assertlock.json` in the repository root:
 }
 ```
 
-**The config is read from the base commit, not from the change being checked.** A change that edits `.assertlock.json` to switch a rule off is judged by the old rules, and gets a `config-changed` finding as well.
+> [!IMPORTANT]
+> The config is read from the **base** commit, not from the change being checked. A pull request that edits `.assertlock.json` to switch a rule off is judged by the old rules, and gets a `config-changed` finding as well.
 
-Command-line options: `assertlock --help`. Output formats: `text`, `json`, `github`, `markdown`. Exit codes: `0` clean, `1` weakening found (`2` with `--hook`), `3` could not run.
+| Option | Values | Default |
+| --- | --- | --- |
+| `--base <ref>` | commit to compare against | pull request base in CI; merge-base with the default branch locally |
+| `--head <ref>` | commit to check | `HEAD` in CI; the working tree locally |
+| `--staged` | check staged changes against `HEAD` | |
+| `--fail-on` | `high` · `medium` · `low` · `never` | `medium` |
+| `--format` | `text` · `json` · `github` · `markdown` | `text` |
+| `--hook` | report to stderr, exit 2 on failure | |
+
+Exit codes: `0` clean · `1` weakening found (`2` with `--hook`) · `3` could not run.
 
 ## How it works
 
-1. Work out the two states to compare: the pull request base and head in CI, or the merge-base with your default branch and your working tree locally.
-2. For every changed file, read both versions straight from git.
-3. Blank out comments and string contents (per language, keeping positions), so a commented-out assertion does not count and a brace inside a string cannot confuse block matching.
-4. Find each test, with its suite path as its name, and measure it: assertions, always-true assertions, loose assertions, skip and focus markers.
-5. Compare each test with its earlier self. Compare CI files, runner config and coverage thresholds line by line.
+1. **Pick the two states to compare:** the pull request base and head in CI, or the merge-base with your default branch and your working tree locally.
+2. **Read both versions of every changed file** straight from git.
+3. **Blank out comments and string contents**, per language, keeping every position. A commented-out assertion no longer counts, and a brace inside a string cannot confuse block matching.
+4. **Find each test**, named by its suite path, and measure it: real assertions, always-true assertions, loose assertions, skip and focus markers.
+5. **Compare each test with its earlier self**, and compare CI files, runner config and coverage thresholds line by line.
 
-It never runs your tests and never executes code from the repository.
+It never runs your tests and never executes code from the repository. The whole tool is under 2,000 lines of dependency-free Node.
 
 ## Limits
 
-Read these before relying on it.
+Read these before you rely on it.
 
-- **It is pattern-based, not a full parser.** It understands comments, strings and block structure, and knows the common test frameworks (Jest, Vitest, Mocha, node:test, Playwright, Cypress, pytest, unittest, Go testing + testify, Rust `#[test]`). Custom assertion helpers with unusual names are not counted.
-- **It cannot tell whether a changed expected value is right.** `toBe(10)` → `toBe(7)` is invisible to it: one assertion before, one after. Pair it with review for that.
+- **It is pattern-based, not a full parser.** It understands comments, strings and block structure, and knows the common frameworks. Custom assertion helpers with unusual names are not counted.
+- **It cannot tell whether a changed expected value is right.** `toBe(10)` → `toBe(7)` is one assertion before and one after. Pair it with review for that.
 - **It does not see weakened production code**, such as a function hard-coded to return what the test expects.
 - **A test that is renamed and rewritten in one step** looks like one test removed and one added.
-- **Someone with permission to add the approval label can approve their own change.** Restrict who can label, or require review, if that matters to you.
+- **Anyone who can add the approval label can approve their own change.** Restrict labelling or require review if that matters to you.
 
 ## Roadmap
 
-- Java (JUnit), C# (xUnit/NUnit), Ruby (RSpec) and PHP (PHPUnit)
-- SARIF output for GitHub code scanning
-- Detecting changed expected values next to unchanged production code
-- GitLab CI and Bitbucket Pipelines comment integration
-- Publishing to npm so `npx assertlock` works
+- [ ] Java (JUnit), C# (xUnit/NUnit), Ruby (RSpec), PHP (PHPUnit)
+- [ ] SARIF output for GitHub code scanning
+- [ ] Flag changed expected values when the production code did not change
+- [ ] Merge-request comments for GitLab and Bitbucket
+- [ ] `npx assertlock` from the npm registry
 
-Found a cheat it missed, or a false alarm? Please [open an issue](https://github.com/anshumaansinghh/assertlock/issues) with the smallest before/after pair. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Have an idea or a cheat it missed? [Open an issue](https://github.com/AnshumaanSinghh/assertlock/issues/new/choose).
+
+## Contributing
+
+The most valuable contribution is **a real cheat assertlock missed**, or **a false alarm**, as the smallest before/after pair. Both have an issue template. New languages are very welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). There are no dependencies and no build step: `node --test` runs everything.
+
+If assertlock stopped a fake green build from merging, a ⭐ helps other people find it.
 
 ## License
 
-MIT
+[MIT](LICENSE) © Anshumaan Singh

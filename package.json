@@ -20,11 +20,11 @@
     "lint",
     "pre-commit"
   ],
-  "homepage": "https://github.com/anshumaansinghh/assertlock#readme",
-  "bugs": "https://github.com/anshumaansinghh/assertlock/issues",
+  "homepage": "https://github.com/AnshumaanSinghh/assertlock#readme",
+  "bugs": "https://github.com/AnshumaanSinghh/assertlock/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anshumaansinghh/assertlock.git"
+    "url": "git+https://github.com/AnshumaanSinghh/assertlock.git"
   },
   "license": "MIT",
   "author": "Anshumaan Singh",

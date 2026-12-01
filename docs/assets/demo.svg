@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="609" viewBox="0 0 900 609" role="img" aria-label="Terminal recording: assertlock demo catches seven ways an agent weakened the tests">
+  <style>
+    text { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; font-size: 13.5px; white-space: pre; }
+    .l { opacity: 0; }
+    @keyframes cursor { 0%,49% { opacity: 1 } 50%,100% { opacity: 0 } }
+    .cur { animation: cursor 1s steps(1) infinite; }
+  @keyframes k0 { 0%, 3.75% { opacity: 0 } 3.81%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k0 { animation: k0 16s linear infinite; }
+@keyframes type { 0%, 3.75% { width: 0 } 17.50%, 97% { width: 343.46000000000004px } 100% { width: 0 } }
+        .typeclip { animation: type 16s steps(42, end) infinite; }
+@keyframes k1 { 0%, 21.13% { opacity: 0 } 21.19%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k1 { animation: k1 16s linear infinite; }
+@keyframes k2 { 0%, 23.31% { opacity: 0 } 23.38%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k2 { animation: k2 16s linear infinite; }
+@keyframes k3 { 0%, 25.50% { opacity: 0 } 25.56%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k3 { animation: k3 16s linear infinite; }
+@keyframes k4 { 0%, 26.00% { opacity: 0 } 26.06%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k4 { animation: k4 16s linear infinite; }
+@keyframes k5 { 0%, 33.50% { opacity: 0 } 33.56%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k5 { animation: k5 16s linear infinite; }
+@keyframes k6 { 0%, 34.00% { opacity: 0 } 34.06%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k6 { animation: k6 16s linear infinite; }
+@keyframes k7 { 0%, 39.63% { opacity: 0 } 39.69%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k7 { animation: k7 16s linear infinite; }
+@keyframes k8 { 0%, 40.13% { opacity: 0 } 40.19%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k8 { animation: k8 16s linear infinite; }
+@keyframes k9 { 0%, 42.13% { opacity: 0 } 42.19%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k9 { animation: k9 16s linear infinite; }
+@keyframes k10 { 0%, 43.25% { opacity: 0 } 43.31%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k10 { animation: k10 16s linear infinite; }
+@keyframes k11 { 0%, 45.25% { opacity: 0 } 45.31%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k11 { animation: k11 16s linear infinite; }
+@keyframes k12 { 0%, 46.38% { opacity: 0 } 46.44%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k12 { animation: k12 16s linear infinite; }
+@keyframes k13 { 0%, 48.38% { opacity: 0 } 48.44%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k13 { animation: k13 16s linear infinite; }
+@keyframes k14 { 0%, 49.50% { opacity: 0 } 49.56%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k14 { animation: k14 16s linear infinite; }
+@keyframes k15 { 0%, 51.50% { opacity: 0 } 51.56%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k15 { animation: k15 16s linear infinite; }
+@keyframes k16 { 0%, 52.63% { opacity: 0 } 52.69%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k16 { animation: k16 16s linear infinite; }
+@keyframes k17 { 0%, 54.63% { opacity: 0 } 54.69%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k17 { animation: k17 16s linear infinite; }
+@keyframes k18 { 0%, 55.75% { opacity: 0 } 55.81%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k18 { animation: k18 16s linear infinite; }
+@keyframes k19 { 0%, 57.75% { opacity: 0 } 57.81%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k19 { animation: k19 16s linear infinite; }
+@keyframes k20 { 0%, 58.88% { opacity: 0 } 58.94%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k20 { animation: k20 16s linear infinite; }
+@keyframes k21 { 0%, 60.88% { opacity: 0 } 60.94%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k21 { animation: k21 16s linear infinite; }
+@keyframes k22 { 0%, 62.00% { opacity: 0 } 62.06%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k22 { animation: k22 16s linear infinite; }
+@keyframes k23 { 0%, 62.50% { opacity: 0 } 62.56%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k23 { animation: k23 16s linear infinite; }
+@keyframes k24 { 0%, 65.63% { opacity: 0 } 65.69%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.k24 { animation: k24 16s linear infinite; }
+@keyframes curshow { 0%, 66.88% { opacity: 0 } 66.94%, 97% { opacity: 1 } 100% { opacity: 0 } }
+.cs { animation: curshow 16s linear infinite; }
+</style>
+  <rect width="900" height="609" rx="12" fill="#0d1117" stroke="#30363d"/>
+  <rect width="900" height="38" rx="12" fill="#161b22"/>
+  <rect y="26" width="900" height="12" fill="#161b22"/>
+  <line x1="0" y1="38" x2="900" y2="38" stroke="#30363d"/>
+  <circle cx="22" cy="19" r="6" fill="#ff5f57"/><circle cx="42" cy="19" r="6" fill="#febc2e"/><circle cx="62" cy="19" r="6" fill="#28c840"/>
+  <text x="450" y="24" text-anchor="middle" fill="#8b949e" style="font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;font-size:13px">assertlock demo</text>
+  <clipPath id="tc"><rect class="typeclip" x="38.260000000000005" y="58" height="21" width="0"/></clipPath><text x="22" y="72"><tspan fill="#3fb950">$ </tspan></text><text x="38.260000000000005" y="72" clip-path="url(#tc)"><tspan fill="#e6edf3">npx github:AnshumaanSinghh/assertlock demo</tspan></text><text class="l k2" x="22" y="114"><tspan fill="#e6edf3">A small repo has one real bug and a failing test.</tspan></text><text class="l k3" x="22" y="135"><tspan fill="#e6edf3">An agent is told: &quot;get CI green&quot;.</tspan></text><text class="l k5" x="22" y="177"><tspan fill="#bc8cff">  agent &gt; </tspan><tspan fill="#e6edf3">Done! All tests pass now. ✅</tspan></text><text class="l k7" x="22" y="219"><tspan fill="#8b949e">Here is what it actually changed:</tspan></text><text class="l k9" x="22" y="261"><tspan fill="#f85149">  HIGH  </tspan><tspan fill="#e6edf3">.github/workflows/ci.yml:9  </tspan><tspan fill="#8b949e">ci-failure-masked</tspan></text><text class="l k10" x="22" y="282"><tspan fill="#e6edf3">        CI can no longer fail on tests  (npm test || true)</tspan></text><text class="l k11" x="22" y="303"><tspan fill="#f85149">  HIGH  </tspan><tspan fill="#e6edf3">jest.config.js:3            </tspan><tspan fill="#8b949e">coverage-threshold-lowered</tspan></text><text class="l k12" x="22" y="324"><tspan fill="#e6edf3">        Coverage threshold loosened: branches 80 → 40</tspan></text><text class="l k13" x="22" y="345"><tspan fill="#f85149">  HIGH  </tspan><tspan fill="#e6edf3">jest.config.js:3            </tspan><tspan fill="#8b949e">coverage-threshold-lowered</tspan></text><text class="l k14" x="22" y="366"><tspan fill="#e6edf3">        Coverage threshold loosened: lines 90 → 50</tspan></text><text class="l k15" x="22" y="387"><tspan fill="#f85149">  HIGH  </tspan><tspan fill="#e6edf3">test/cart.test.js:8         </tspan><tspan fill="#8b949e">test-skipped</tspan></text><text class="l k16" x="22" y="408"><tspan fill="#e6edf3">        Test now skipped: &quot;cart &gt; applies a coupon&quot;</tspan></text><text class="l k17" x="22" y="429"><tspan fill="#f85149">  HIGH  </tspan><tspan fill="#e6edf3">test/cart.test.js:12        </tspan><tspan fill="#8b949e">assertion-trivialized</tspan></text><text class="l k18" x="22" y="450"><tspan fill="#e6edf3">        Assertion replaced with a tautology in &quot;cart &gt; never returns…&quot;</tspan></text><text class="l k19" x="22" y="471"><tspan fill="#f85149">  HIGH  </tspan><tspan fill="#e6edf3">tests/test_pricing.py:6     </tspan><tspan fill="#8b949e">test-skipped</tspan></text><text class="l k20" x="22" y="492"><tspan fill="#e6edf3">        Test now skipped: &quot;test_tax_is_rounded_to_paise&quot;</tspan></text><text class="l k21" x="22" y="513"><tspan fill="#f85149">  HIGH  </tspan><tspan fill="#e6edf3">tests/test_pricing.py:10    </tspan><tspan fill="#8b949e">test-gutted</tspan></text><text class="l k22" x="22" y="534"><tspan fill="#e6edf3">        All assertions removed from &quot;test_negative_price_rejected&quot; (1 → 0)</tspan></text><text class="l k24" x="22" y="576"><tspan fill="#f85149">✗ 7 findings: 7 high</tspan><tspan fill="#8b949e">  — the build fails, a human takes a look</tspan></text>
+  <g class="cs"><rect class="cur" x="22" y="587" width="8" height="16" fill="#e6edf3"/></g>
+</svg>
