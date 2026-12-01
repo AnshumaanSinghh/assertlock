@@ -1,0 +1,47 @@
+name: False alarm
+description: assertlock flagged an honest change.
+title: "False alarm: "
+labels: ["false-alarm"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A noisy gate gets switched off, so false alarms are treated as bugs. The smallest before/after pair that reproduces it is ideal.
+  - type: input
+    id: rule
+    attributes:
+      label: Rule that fired
+      placeholder: "e.g. test-removed"
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: assertlock output
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: before
+    attributes:
+      label: Before
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: after
+    attributes:
+      label: After
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why this change is fine
+      description: One or two sentences.
+  - type: input
+    id: version
+    attributes:
+      label: assertlock version
+      placeholder: "assertlock --version"

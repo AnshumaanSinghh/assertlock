@@ -1,0 +1,16 @@
+name: Feature or new language
+description: Suggest a rule, a language, a framework or an integration.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should assertlock do?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: A before/after pair or a config snippet, if it helps.
+      render: text
