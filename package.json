@@ -1,0 +1,45 @@
+{
+  "name": "assertlock",
+  "version": "0.1.0",
+  "description": "Fails the build when a change weakens the tests instead of fixing the code: skipped tests, deleted assertions, `|| true` in CI, lowered coverage thresholds. Built for the age of AI coding agents.",
+  "keywords": [
+    "testing",
+    "ci",
+    "github-actions",
+    "ai-agents",
+    "coding-agents",
+    "code-review",
+    "claude-code",
+    "cursor",
+    "copilot",
+    "jest",
+    "vitest",
+    "pytest",
+    "golang",
+    "rust",
+    "lint",
+    "pre-commit"
+  ],
+  "homepage": "https://github.com/anshumaansinghh/assertlock#readme",
+  "bugs": "https://github.com/anshumaansinghh/assertlock/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anshumaansinghh/assertlock.git"
+  },
+  "license": "MIT",
+  "author": "Anshumaan Singh",
+  "bin": {
+    "assertlock": "bin/assertlock.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "action.yml"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
