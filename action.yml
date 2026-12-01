@@ -1,29 +1,29 @@
-name: assertlock
-description: Fail the build when a change weakens the tests instead of fixing the code. Catches skipped tests, deleted assertions, "|| true" in CI and lowered coverage thresholds.
-author: Anshumaan Singh
+name: 'assertlock'
+description: 'Fail the build when a change weakens the tests instead of fixing the code: skipped tests, deleted assertions, "|| true" in CI, lowered coverage.'
+author: 'Anshumaan Singh'
 branding:
-  icon: lock
-  color: green
+  icon: 'lock'
+  color: 'green'
 
 inputs:
   base:
-    description: Commit to compare against. Defaults to the pull request base, or the previous commit on a push.
+    description: 'Commit to compare against. Defaults to the pull request base, or the previous commit on a push.'
     required: false
     default: ''
   fail-on:
-    description: Lowest severity that fails the check (high, medium, low or never).
+    description: 'Lowest severity that fails the check: high, medium, low or never.'
     required: false
-    default: medium
+    default: 'medium'
   comment:
-    description: Post the findings as a pull request comment (needs "pull-requests: write"). The comment is updated in place on later runs.
+    description: 'Post the findings as one pull request comment, updated in place on later runs. Needs the pull-requests write permission.'
     required: false
     default: 'true'
   override-label:
-    description: A pull request label that lets a human approve the findings so the check passes.
+    description: 'A pull request label that lets a human approve the findings so the check passes.'
     required: false
-    default: assertlock-approved
+    default: 'assertlock-approved'
   github-token:
-    description: Token used to post the pull request comment.
+    description: 'Token used to post the pull request comment.'
     required: false
     default: ${{ github.token }}
 
@@ -33,7 +33,7 @@ outputs:
     value: ${{ steps.check.outputs.failed }}
 
 runs:
-  using: composite
+  using: 'composite'
   steps:
     - name: Make the base commit available
       shell: bash
@@ -63,6 +63,7 @@ runs:
         PR: ${{ github.event.pull_request.number }}
         REPO: ${{ github.repository }}
       run: |
+        set +e
         body="$RUNNER_TEMP/assertlock.md"
         [ -f "$body" ] || exit 0
         existing=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.body | startswith("<!-- assertlock -->")) | .id' 2>/dev/null | head -n 1)
@@ -71,6 +72,7 @@ runs:
         elif ! grep -q "no test weakening found" "$body"; then
           gh api --method POST "repos/$REPO/issues/$PR/comments" -F body=@"$body" >/dev/null || echo "assertlock - could not post a comment (the token may be read-only, as on pull requests from forks)"
         fi
+        exit 0
 
     - name: Result
       shell: bash
