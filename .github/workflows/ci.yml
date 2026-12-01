@@ -13,15 +13,14 @@ jobs:
   test:
     strategy:
       fail-fast: false
-      # every supported Node version on Linux; current Node on Windows and macOS
-      # (hosted macOS runners are capacity-limited, so one macOS job keeps CI reliable)
+      # every supported Node version on Linux; current Node on Windows.
+      # macOS is left out: hosted macOS runners are capacity-limited and queued
+      # jobs get cancelled, which turns green runs red.
       matrix:
         os: [ubuntu-latest]
         node: [18, 20, 22]
         include:
           - os: windows-latest
-            node: 22
-          - os: macos-latest
             node: 22
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
