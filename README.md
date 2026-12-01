@@ -18,7 +18,7 @@
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#what-it-catches">What it catches</a> ·
-  <a href="https://github.com/AnshumaanSinghh/assertlock/pull/1">Live demo PR</a> ·
+  <a href="https://github.com/AnshumaanSinghh/assertlock/pull/2">Live demo PR</a> ·
   <a href="#why-not-just">Why not just…</a> ·
   <a href="#how-it-works">How it works</a>
 </p>
@@ -48,7 +48,11 @@ Every check passes. The diff is 400 lines long and the reviewer approves it. ass
 
 ## See it on a real pull request
 
-[Pull request #1](https://github.com/AnshumaanSinghh/assertlock/pull/1) in this repository is kept open on purpose. It does what a cheating agent does: it skips one test and adds `|| true` to the test command. **The normal test jobs all pass.** The assertlock job fails and leaves a comment explaining exactly what was weakened and where.
+[Pull request #2](https://github.com/AnshumaanSinghh/assertlock/pull/2) in this repository is kept open on purpose. It does what a cheating agent does: it skips one test and adds `|| true` to the test command. **The normal test jobs all pass.** The assertlock job fails and leaves this comment:
+
+<p align="center">
+  <a href="https://github.com/AnshumaanSinghh/assertlock/pull/2"><img src="docs/assets/pr-comment.png" alt="assertlock's pull request comment: 2 changes that weaken the tests, with file, line and rule for each" width="824"></a>
+</p>
 
 ## Quick start
 
