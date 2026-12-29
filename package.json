@@ -1,6 +1,6 @@
 {
   "name": "assertlock",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Fails the build when a change weakens the tests instead of fixing the code: skipped tests, deleted assertions, `|| true` in CI, lowered coverage thresholds. Built for the age of AI coding agents.",
   "keywords": [
     "testing",

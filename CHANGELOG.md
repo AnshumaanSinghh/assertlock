@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 30 December 2026
 
 Fewer missed cheats:
 
