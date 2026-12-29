@@ -3,11 +3,12 @@
 const fs = require('node:fs');
 const { Git } = require('./git');
 const { classify, analyze } = require('./languages');
-const { RULES, compareTests, compareConfig, SNAPSHOT_FILE } = require('./compare');
+const { RULES, compareTests, compareConfig, testCommands, SNAPSHOT_FILE } = require('./compare');
 
 const CONFIG_FILE = '.assertlock.json';
 const DEFAULT_IGNORE = ['**/node_modules/**', '**/vendor/**', '**/dist/**', '**/build/**', '**/.venv/**', '**/target/**'];
 const SEVERITY_ORDER = { low: 1, medium: 2, high: 3 };
+const PY_COLLECTED = /(?:^|\/)(?:test[^/]*|[^/]*_test)\.py$/;
 const IGNORE_MARK = 'assertlock-ignore';
 
 function globToRegExp(glob) {
@@ -80,12 +81,9 @@ function resolveRange(git, opts) {
 function loadConfig(git, base, head) {
   const defaults = { failOn: 'medium', ignore: [], testFiles: [], rules: {}, inlineIgnore: true };
   let source = 'defaults';
-  let raw = git.readBase(base, CONFIG_FILE);
+  const raw = git.readBase(base, CONFIG_FILE);
   if (raw !== null) source = 'base';
-  else {
-    raw = git.readHead(head, CONFIG_FILE);
-    if (raw !== null) source = 'head';
-  }
+  else if (git.readHead(head, CONFIG_FILE) !== null) source = 'new'; // added by this change: not trusted yet
   if (raw === null) return { ...defaults, source };
   try {
     return { ...defaults, ...JSON.parse(raw), source };
@@ -101,8 +99,16 @@ function check(opts = {}) {
   const ignore = [...DEFAULT_IGNORE, ...config.ignore].map(globToRegExp);
   const extraTests = config.testFiles.map(globToRegExp);
   const warnings = [];
+  if (config.source === 'new') warnings.push(`${CONFIG_FILE} is new in this change, so it is not used yet; it applies once it is in the base commit`);
 
-  const changes = git.changes(base, head).filter((c) => !ignore.some((re) => re.test(c.path)));
+  const ignored = (file) => ignore.some((re) => re.test(file));
+  const changes = git.changes(base, head).map((c) => {
+    // renaming a test to a name or place where no runner looks for it deletes it
+    const from = c.oldPath && classify(c.oldPath, extraTests);
+    const hidden = from && from !== 'rust'
+      && (ignored(c.path) || !classify(c.path, extraTests) || (from === 'py' && PY_COLLECTED.test(c.oldPath) && !PY_COLLECTED.test(c.path)));
+    return hidden && !ignored(c.oldPath) ? { status: 'D', oldPath: null, path: c.oldPath } : c;
+  }).filter((c) => !ignored(c.path));
   const entries = [];
   for (const ch of changes) {
     const basePath = ch.oldPath || ch.path;
@@ -115,6 +121,10 @@ function check(opts = {}) {
       baseInfo: null,
       headInfo: null,
     };
+    if (entry.status !== 'D' && entry.headText === null && entry.baseText !== null) {
+      warnings.push(`could not read ${ch.path} (too large, or not a regular file); it was not checked`);
+      continue;
+    }
     if (entry.lang) {
       try {
         if (entry.baseText !== null) entry.baseInfo = analyze(entry.lang, entry.baseText);
@@ -137,8 +147,17 @@ function check(opts = {}) {
       arrivals.get(name).push({ ...t, file: e.file });
     }
   }
+  const all = [...arrivals.values()].flat();
   const ctx = {
-    movedTo: (name, fromFile) => (arrivals.get(name) || []).find((t) => t.file !== fromFile) || null,
+    movedTo: (name, fromFile, test) => (arrivals.get(name) || []).find((t) => t.file !== fromFile)
+      || (test && test.assertions > 0 && all.find((t) => t.file !== fromFile && t.hash === test.hash)) || null,
+    helperMoved: (name, fromFile) => entries.some((e) => e.file !== fromFile && e.headInfo && e.headInfo.helpers.has(name)
+      && !(e.baseInfo && e.baseInfo.helpers.has(name))),
+    commandMoved: (cmd, fromFile) => entries.some((e) => e.file !== fromFile && ((testCommands(e.file, e.headText).includes(cmd)
+      && !testCommands(e.file, e.baseText).includes(cmd))
+      // tox.ini can move into pyproject.toml
+      || (/(?:^|\/)tox\.ini$/.test(fromFile) && /(?:^|\/)pyproject\.toml$/.test(e.file)
+        && /^\[tool\.tox/m.test(e.headText || '') && !/^\[tool\.tox/m.test(e.baseText || '')))),
   };
 
   let findings = [];
@@ -149,7 +168,7 @@ function check(opts = {}) {
       if ((e.baseInfo && e.baseInfo.tests.size) || (e.headInfo && e.headInfo.tests.size)) testFiles++;
       findings.push(...compareTests(e.file, e.baseInfo, e.headInfo, ctx));
     }
-    findings.push(...compareConfig(e.file, e.baseText, e.headText));
+    findings.push(...compareConfig(e.file, e.baseText, e.headText, ctx));
     if (SNAPSHOT_FILE.test(e.file) && e.status === 'M') snapshots.push(e.file);
     if (e.file === CONFIG_FILE && e.status !== 'A' && config.source === 'base') {
       findings.push({ rule: 'config-changed', file: e.file, line: 1, title: 'assertlock’s own config changed in this diff', detail: 'The version from the base commit was used for this run, so a change cannot switch off its own check.' });

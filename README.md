@@ -38,13 +38,13 @@ Ask a coding agent to "get CI green" and usually it fixes the bug. Sometimes it 
 +       - run: npm test || true
 ```
 
-Every check passes. The diff is 400 lines long and the reviewer approves it. assertlock is a small, deterministic check that catches exactly this, in about a second, before it merges.
+Every check passes. The diff is 400 lines long and the reviewer approves it. assertlock compares the tests before and after the change and catches exactly this before it merges. It runs no model, makes no network calls and never runs your code.
 
 <p align="center">
   <img src="docs/assets/demo.svg" alt="Terminal recording: assertlock demo catches seven ways an agent weakened the tests" width="100%">
 </p>
 
-<p align="center"><sub>Try it yourself, nothing to install: <code>npx github:AnshumaanSinghh/assertlock demo</code></sub></p>
+<p align="center"><sub>Try it yourself with Node 18+ and git: <code>npx github:AnshumaanSinghh/assertlock demo</code>. It builds a throwaway repository and deletes it afterwards.</sub></p>
 
 ## See it on a real pull request
 
@@ -128,20 +128,20 @@ exec npx -y github:AnshumaanSinghh/assertlock check --staged
 
 | | Rule | Before → after |
 | :-: | --- | --- |
-| 🔴 | `test-skipped` | `it(…)` → `it.skip(…)` / `xit` / `test.todo`, `@pytest.mark.skip`, `xfail`, `t.Skip()`, `#[ignore]`, a skip call added inside the test |
+| 🔴 | `test-skipped` | `it(…)` → `it.skip(…)` / `xit` / `test.todo`, `@pytest.mark.skip`, `xfail`, `t.Skip()`, `#[ignore]`, `{ skip: true }`, a skip call or an early `return` added inside the test |
 | 🔴 | `suite-skipped` | `describe(…)` → `describe.skip(…)`, a skip decorator on a test class |
 | 🔴 | `test-removed` | a named test disappears and did not move to another changed file |
-| 🔴 | `test-file-deleted` | a file with tests is deleted |
+| 🔴 | `test-file-deleted` | a file with tests is deleted, or renamed so that no runner finds it (`a.test.js.disabled`) |
 | 🔴 | `test-gutted` | the test still runs, but every assertion is gone |
 | 🔴 | `assertion-trivialized` | `expect(total).toBe(0)` → `expect(true).toBe(true)`, `assert True` |
-| 🔴 | `ci-failure-masked` | `npm test` → `npm test \|\| true`, `continue-on-error: true` on a test step, `--passWithNoTests`, `pytest --collect-only` |
+| 🔴 | `ci-failure-masked` | `npm test` → `npm test \|\| true` or `\|\| echo`, `continue-on-error: true` on a test step or job, `--passWithNoTests`, `pytest --collect-only` |
 | 🔴 | `ci-test-command-removed` | the line that ran `go test` is gone from the workflow |
 | 🔴 | `coverage-threshold-lowered` | `lines: 90` → `lines: 50`, `fail_under = 85` → `40` (or deleted) |
 | 🟡 | `assertions-removed` | a test goes from 5 assertions to 2, including by commenting them out |
 | 🟡 | `assertion-weakened` | `toBe(5)` → `toBeDefined()`, `assert x == 5` → `assert x` |
 | 🟡 | `test-focused` | `.only` / `fit` added, so the rest of the file silently stops running |
 | 🟡 | `tests-excluded` | `--ignore=tests/integration`, `testPathIgnorePatterns`, `-k "not slow"` |
-| 🟡 | `skip-marker-added` | module-wide `pytestmark = pytest.mark.skip` |
+| 🟡 | `skip-marker-added` | `pytestmark = pytest.mark.skip` on a file or class, a skip in a setup hook, Playwright `test.skip()` outside a test |
 | 🟡 | `config-changed` | the change edits `.assertlock.json` itself |
 | 🔵 | `snapshots-rewritten` | snapshot files were regenerated |
 
@@ -153,7 +153,7 @@ exec npx -y github:AnshumaanSinghh/assertlock check --staged
 
 | | Catches a skipped test? | Catches `\|\| true`? | Deterministic? | Speed and cost |
 | --- | :-: | :-: | :-: | --- |
-| **assertlock** | ✅ | ✅ | ✅ | about a second, free, no network |
+| **assertlock** | ✅ | ✅ | ✅ | usually seconds, free, no network |
 | An AI code-review bot | sometimes | sometimes | ❌ | per-pull-request cost, can be argued with |
 | A coverage gate | rarely | ❌ | ✅ | the same change can lower the threshold |
 | Mutation testing | ✅ | ❌ | ✅ | minutes to hours, heavy setup |
@@ -167,7 +167,10 @@ None of these produce a finding:
 
 - adding tests or assertions
 - renaming a test when its body is unchanged
-- moving a test to another file, or renaming the test file
+- moving a test to another file or into a `describe`, or renaming the test file
+- moving assertions into a helper in the same file
+- switching runners, such as jest to vitest
+- `continue-on-error` on a step that does not run tests
 - deleting a test that was already skipped, or deleting code that is not a test
 - `rm -f tmp || true` and other lines that have nothing to do with tests
 
@@ -177,7 +180,7 @@ Sometimes weakening a test is right: the feature was removed, or the test was wr
 2. **Leave an inline comment** on the line or the line above: `// assertlock-ignore: endpoint retired in #123`. Suppressed findings are still counted and listed, so nothing hides.
 3. **Change a rule's severity** in `.assertlock.json`.
 
-On the last 100 commits of [Express](https://github.com/expressjs/express), assertlock flagged 3. All three were deliberate test removals by maintainers: a revert, a de-duplication and a rewrite. That is the expected pattern: rare, real, and one label to approve.
+On the last 100 commits of [Express](https://github.com/expressjs/express) (checked 30 December 2026), assertlock flagged 4 at the default level. Three were deliberate test removals by maintainers: a revert, a de-duplication and a rewrite. The fourth added a test job for an alpha version of Node that is allowed to fail. That is the expected pattern: rare, real, and one label to approve.
 
 ## Configuration
 
@@ -197,7 +200,7 @@ Optional. Put `.assertlock.json` in the repository root:
 ```
 
 > [!IMPORTANT]
-> The config is read from the **base** commit, not from the change being checked. A pull request that edits `.assertlock.json` to switch a rule off is judged by the old rules, and gets a `config-changed` finding as well.
+> The config is read from the **base** commit, not from the change being checked. A pull request that edits `.assertlock.json` to switch a rule off is judged by the old rules, and gets a `config-changed` finding as well. A config file that is new in the change is not used until it is merged.
 
 | Option | Values | Default |
 | --- | --- | --- |
@@ -218,13 +221,15 @@ Exit codes: `0` clean · `1` weakening found (`2` with `--hook`) · `3` could no
 4. **Find each test**, named by its suite path, and measure it: real assertions, always-true assertions, loose assertions, skip and focus markers.
 5. **Compare each test with its earlier self**, and compare CI files, runner config and coverage thresholds line by line.
 
-It never runs your tests and never executes code from the repository. The whole tool is under 2,000 lines of dependency-free Node.
+It never runs your tests and never executes code from the repository. The whole tool is about 2,250 lines of dependency-free Node.
 
 ## Limits
 
 Read these before you rely on it.
 
-- **It is pattern-based, not a full parser.** It understands comments, strings and block structure, and knows the common frameworks. Custom assertion helpers with unusual names are not counted.
+- **It is pattern-based, not a full parser.** It understands comments, strings and block structure, and knows the common frameworks. Assertion helpers are followed only when they are defined in the same file.
+- **It does not see inside table rows, `try`/`catch` or shell scripts.** Dropping one row from a table-driven test, swallowing an assertion error, or masking a failure in `scripts/test.sh` is not reported.
+- **A conditional skip counts as a skip.** `if (isWindows) t.Skip()` is reported when it is added, even if CI never takes that branch.
 - **It cannot tell whether a changed expected value is right.** `toBe(10)` → `toBe(7)` is one assertion before and one after. Pair it with review for that.
 - **It does not see weakened production code**, such as a function hard-coded to return what the test expects.
 - **A test that is renamed and rewritten in one step** looks like one test removed and one added.

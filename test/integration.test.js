@@ -112,6 +112,53 @@ test('config is read from the base commit, so a change cannot disable its own ch
   } finally { r.done(); }
 });
 
+test('a config added by the change itself is not used', () => {
+  const r = repo({ 'test/a.test.js': GOOD });
+  try {
+    r.write({
+      'test/a.test.js': "it.skip('adds', () => { expect(add(1, 2)).toBe(3); });\n",
+      '.assertlock.json': '{ "failOn": "never", "rules": { "test-skipped": "off" } }\n',
+    });
+    const out = check({ cwd: r.dir });
+    assert.deepEqual(rules(out), ['test-skipped']);
+    assert.equal(out.failed, true);
+    assert.match(out.warnings.join(), /applies once it is in the base commit/);
+  } finally { r.done(); }
+});
+
+test('renaming a test file so that no runner finds it is a deletion', () => {
+  const r = repo({ 'test/a.test.js': GOOD, 'tests/test_b.py': 'def test_b():\n    assert f() == 1\n', 'src/c.test.js': GOOD });
+  try {
+    r.git('mv', 'test/a.test.js', 'test/a.test.js.disabled');
+    r.git('mv', 'tests/test_b.py', 'tests/disabled_b.py');
+    fs.mkdirSync(path.join(r.dir, 'build'));
+    r.git('mv', 'src/c.test.js', 'build/c.test.js');
+    assert.deepEqual(rules(check({ cwd: r.dir, staged: true })), ['test-file-deleted', 'test-file-deleted', 'test-file-deleted']);
+  } finally { r.done(); }
+});
+
+test('moving tests, helpers and CI commands between files is not a removal', () => {
+  const helper = 'function expectOk(x) { expect(x.ok).toBe(true); }\n';
+  const r = repo({
+    'test/a.test.js': `${helper}${GOOD}it('subtracts', () => { expect(sub(3, 2)).toBe(1); expectOk(sub(1, 1)); });\n`,
+    '.github/workflows/ci.yml': 'jobs:\n  a:\n    steps:\n      - run: npm run lint\n      - run: go test ./...\n',
+    'tox.ini': '[tox]\nenvlist = py3\n[testenv]\ncommands = pytest -v\n',
+    'pyproject.toml': '[project]\nname = "a"\n',
+  });
+  try {
+    r.write({
+      'test/a.test.js': GOOD,
+      'test/helpers.js': helper,
+      'test/b.test.js': "describe('math', () => { it('subtracts', () => { expect(sub(3, 2)).toBe(1); expectOk(sub(1, 1)); }); });\n",
+      '.github/workflows/ci.yml': 'jobs:\n  a:\n    steps:\n      - run: npm run lint\n',
+      'tox.ini': null,
+      'pyproject.toml': '[tool.tox.env_run_base]\ncommands = [["pytest", "-v"]]\n',
+      '.github/workflows/go.yml': 'jobs:\n  a:\n    steps:\n      - run: go test ./...\n',
+    });
+    assert.deepEqual(rules(check({ cwd: r.dir })), []);
+  } finally { r.done(); }
+});
+
 test('rules can be turned off and --fail-on respected', () => {
   const r = repo({ 'test/a.test.js': GOOD, '.assertlock.json': '{ "rules": { "test-skipped": "low" } }\n' });
   try {
